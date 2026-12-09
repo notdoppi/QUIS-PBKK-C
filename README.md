@@ -261,4 +261,3 @@ Seluruh alur telah diverifikasi langsung melalui browser pada `http://localhost:
 3. **Alur Admin & Organizer:** Dashboard KPI + grafik Chart.js serta seluruh modul CRUD (Acara, Kategori Tiket, Booking, Pembayaran, Peserta, Pengguna, Pengaturan) berjalan normal.
 4. **Validasi QR Check-in (`/admin/checkin`):** Scan pertama kode tiket valid menghasilkan status hijau **CHECK-IN BERHASIL**; scan ulang kode yang sama langsung ditolak dengan pesan merah **DITOLAK (sudah pernah digunakan)**.
 5. **Ekspor Laporan (`/admin/reports`):** Unduh laporan **PDF** (`application/pdf`) dan **Excel** (`.xlsx`) berhasil dengan HTTP 200.
-=======
