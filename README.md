@@ -262,5 +262,3 @@ Seluruh alur telah diverifikasi langsung melalui browser pada `http://localhost:
 4. **Validasi QR Check-in (`/admin/checkin`):** Scan pertama kode tiket valid menghasilkan status hijau **CHECK-IN BERHASIL**; scan ulang kode yang sama langsung ditolak dengan pesan merah **DITOLAK (sudah pernah digunakan)**.
 5. **Ekspor Laporan (`/admin/reports`):** Unduh laporan **PDF** (`application/pdf`) dan **Excel** (`.xlsx`) berhasil dengan HTTP 200.
 =======
-# QUIS-PBKK-C
->>>>>>> f1396134b5c3bd570867c1dc9f197306583ea08a
