@@ -1,0 +1,5 @@
+# Disable script execution inside uploads directory (PRD Security)
+<FilesMatch "\.(php|phtml|php3|php4|php5|phps|phar|pl|py|jsp|asp|sh|cgi)$">
+    Require all denied
+</FilesMatch>
+Options -ExecCGI -Indexes
