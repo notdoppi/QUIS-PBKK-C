@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Laporan Quis Aplikasi TIKETIN — Online Ticket Booking & Management System
 | Anggota Kelompok | NRP |
 | --- | --- | 
