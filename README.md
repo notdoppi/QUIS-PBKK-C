@@ -56,35 +56,35 @@ DATA LAYER            : MySQL 8 / MariaDB (Database Transaction + Row-Level Lock
 ```text
 quis/
 ├── app/
-│   ├── Config/             # App.php, Database.php, Filters.php, Routes.php, Security.php
-│   ├── Controllers/        # Home, Auth, Dashboard, Event, Ticket, Booking, Payment,
-│   │                       # ETicket, Validation, User, Category, Report, Setting
+│   ├── Config/             
+│   ├── Controllers/        
+│   │                       
 │   ├── Database/
-│   │   ├── Migrations/     # 2026-12-01-000001_CreateTiketinSchema.php (14 tabel)
-│   │   └── Seeds/          # TiketinSeeder.php (4 role, 6 acara, tiket, transaksi & log)
-│   ├── Filters/            # AuthFilter.php, RoleFilter.php
-│   ├── Helpers/            # tiketin_helper.php (rupiah, indo_date, status_badge, dll.)
-│   ├── Models/             # 14 Model untuk seluruh tabel database
-│   ├── Services/           # BookingService, PaymentService, TicketService,
-│   │                       # QRCodeService, ReportService, ActivityLogService
+│   │   ├── Migrations/     
+│   │   └── Seeds/          
+│   ├── Filters/            
+│   ├── Helpers/            
+│   ├── Models/             
+│   ├── Services/           
+│   │                       
 │   └── Views/
-│       ├── layouts/        # main.php (Customer/Publik), admin.php (Management Portal)
-│       ├── home/           # Landing Page simple & catchy
-│       ├── auth/           # Login (dengan quick-fill demo), Register, Forgot/Reset Password
-│       ├── events/         # Katalog acara & Detail acara + kalkulator harga live
-│       ├── customer/       # Dashboard, Bookings, Payment Checkout, E-Tickets + PDF, Profile
-│       ├── admin/          # Dashboard Chart.js, Events, Tickets, Categories, Bookings,
-│       │                   # Payments + Webhook Logs, E-Tickets/Peserta, QR Check-in,
-│       │                   # Reports (PDF/Excel), Users, Settings & Audit Logs
-│       └── reports/        # Template cetak laporan PDF (Dompdf)
+│       ├── layouts/        
+│       ├── home/           
+│       ├── auth/           
+│       ├── events/         
+│       ├── customer/       
+│       ├── admin/          
+│       │                   
+│       │                   
+│       └── reports/        
 ├── database/
-│   └── tiketin.sql         # SQL Dump siap impor (struktur + data demo)
+│   └── tiketin.sql         
 ├── public/
-│   ├── assets/css/         # tiketin.css (Design System PRD)
-│   └── uploads/            # posters/ (6 poster acara), proofs/, .htaccess anti-eksekusi
+│   ├── assets/css/         
+│   └── uploads/            
 ├── tests/feature/
-│   └── TiketinCoreTest.php # Pengujian otomatis PHPUnit (4 skenario, 30 assertions)
-├── env                     # Template environment (salin menjadi .env)
+│   └── TiketinCoreTest.php 
+├── env                     
 └── composer.json
 ```
 
@@ -261,6 +261,3 @@ Seluruh alur telah diverifikasi langsung melalui browser pada `http://localhost:
 3. **Alur Admin & Organizer:** Dashboard KPI + grafik Chart.js serta seluruh modul CRUD (Acara, Kategori Tiket, Booking, Pembayaran, Peserta, Pengguna, Pengaturan) berjalan normal.
 4. **Validasi QR Check-in (`/admin/checkin`):** Scan pertama kode tiket valid menghasilkan status hijau **CHECK-IN BERHASIL**; scan ulang kode yang sama langsung ditolak dengan pesan merah **DITOLAK (sudah pernah digunakan)**.
 5. **Ekspor Laporan (`/admin/reports`):** Unduh laporan **PDF** (`application/pdf`) dan **Excel** (`.xlsx`) berhasil dengan HTTP 200.
-=======
-# QUIS-PBKK-C
->>>>>>> f1396134b5c3bd570867c1dc9f197306583ea08a
