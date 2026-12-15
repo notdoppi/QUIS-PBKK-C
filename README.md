@@ -1,4 +1,7 @@
 # Laporan Quis Aplikasi TIKETIN — Online Ticket Booking & Management System
+
+[Panduan deployment Tiketin ke Azure dan Vercel](deploy/README.md)
+
 | Anggota Kelompok | NRP |
 | --- | --- | 
 | Erlangga Rizqi Dwi Raswanto | 5025241179 |

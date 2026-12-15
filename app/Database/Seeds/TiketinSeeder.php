@@ -30,6 +30,18 @@ class TiketinSeeder extends Seeder
             ['id' => 6, 'role_id' => 4, 'name' => 'Dimas Nugroho',               'email' => 'dimas@tiketin.id',     'password' => $pass, 'phone' => '081900112233', 'status' => 'active', 'created_at' => $now, 'updated_at' => $now],
             ['id' => 7, 'role_id' => 4, 'name' => 'Siti Rahmawati',              'email' => 'siti@tiketin.id',      'password' => $pass, 'phone' => '087788990011', 'status' => 'active', 'created_at' => $now, 'updated_at' => $now],
         ];
+        if (ENVIRONMENT === 'production') {
+            $adminPassword = env('TIKETIN_ADMIN_PASSWORD');
+            if (! is_string($adminPassword) || strlen($adminPassword) < 16) {
+                throw new \RuntimeException('Password admin produksi minimal 16 karakter.');
+            }
+
+            foreach ($users as &$user) {
+                $password = $user['id'] === 1 ? $adminPassword : bin2hex(random_bytes(24));
+                $user['password'] = password_hash($password, PASSWORD_BCRYPT);
+            }
+            unset($user);
+        }
         $this->db->table('users')->ignore(true)->insertBatch($users);
 
         // 3. Event Categories (PRD Section 1.3)

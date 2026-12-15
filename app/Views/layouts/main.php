@@ -176,7 +176,7 @@ $userName = session()->get('user_name');
         </div>
         <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center pt-3 small" style="color:#94A3B8;">
             <div>&copy; <?= date('Y') ?> <strong>TIKETIN</strong> — Online Ticket Booking & Management System.</div>
-            <div>Built with CodeIgniter 4, MySQL & Bootstrap 5</div>
+            <div>Built with CodeIgniter 4, <?= env('TIKETIN_SQLITE_PATH') ? 'SQLite' : 'MySQL' ?> & Bootstrap 5</div>
         </div>
     </div>
 </footer>

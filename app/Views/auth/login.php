@@ -25,7 +25,9 @@
                     <div class="mb-3">
                         <div class="d-flex justify-content-between">
                             <label class="form-label small fw-semibold">Kata Sandi</label>
-                            <a href="<?= site_url('forgot-password') ?>" class="small text-decoration-none">Lupa kata sandi?</a>
+                            <?php if (ENVIRONMENT !== 'production'): ?>
+                                <a href="<?= site_url('forgot-password') ?>" class="small text-decoration-none">Lupa kata sandi?</a>
+                            <?php endif; ?>
                         </div>
                         <div class="input-group">
                             <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
@@ -41,7 +43,7 @@
                     Belum punya akun? <a href="<?= site_url('register') ?>" class="fw-semibold text-primary text-decoration-none">Daftar Gratis</a>
                 </div>
 
-                <!-- Demo Quick-Fill Accounts for RBAC Testing -->
+                <?php if (ENVIRONMENT !== 'production'): ?>
                 <div class="mt-4 pt-3 border-top">
                     <div class="small fw-semibold text-muted mb-2 d-flex align-items-center justify-content-between">
                         <span><i class="bi bi-key me-1 text-warning"></i>Akun Demo (Password: <code>password123</code>)</span>
@@ -75,12 +77,14 @@
                         </div>
                     </div>
                 </div>
+                <?php endif; ?>
             </div>
         </div>
     </div>
 </div>
 <?= $this->endSection() ?>
 
+<?php if (ENVIRONMENT !== 'production'): ?>
 <?= $this->section('scripts') ?>
 <script>
 function fillDemo(email) {
@@ -89,3 +93,4 @@ function fillDemo(email) {
 }
 </script>
 <?= $this->endSection() ?>
+<?php endif; ?>

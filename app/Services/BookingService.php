@@ -11,6 +11,8 @@ use RuntimeException;
 
 class BookingService
 {
+    use LocksDatabaseRows;
+
     protected $db;
 
     public function __construct()
@@ -19,7 +21,7 @@ class BookingService
     }
 
     /**
-     * Create a new booking with atomic row locking (SELECT ... FOR UPDATE)
+     * Create a new booking with transactional stock reservation
      * to prevent overselling per PRD Section 8.3, 8.4, and 11.1.
      *
      * @param int   $userId
@@ -49,7 +51,7 @@ class BookingService
         $now           = date('Y-m-d H:i:s');
         $expiredAt     = date('Y-m-d H:i:s', strtotime("+{$expiryMinutes} minutes"));
 
-        $this->db->transException(true)->transStart();
+        $this->beginWriteTransaction();
 
         try {
             $subtotal       = 0.0;
@@ -60,8 +62,8 @@ class BookingService
                 $qty   = (int) $item['quantity'];
 
                 // Row-level lock on ticket_categories to enforce atomic stock reservation
-                $ticket = $this->db->query(
-                    'SELECT * FROM ticket_categories WHERE id = ? AND event_id = ? AND deleted_at IS NULL FOR UPDATE',
+                $ticket = $this->lockRows(
+                    'SELECT * FROM ticket_categories WHERE id = ? AND event_id = ? AND deleted_at IS NULL',
                     [$catId, $eventId]
                 )->getRowArray();
 
@@ -181,11 +183,11 @@ class BookingService
         }
 
         $now = date('Y-m-d H:i:s');
-        $this->db->transException(true)->transStart();
+        $this->beginWriteTransaction();
 
         try {
-            $booking = $this->db->query(
-                'SELECT * FROM bookings WHERE id = ? FOR UPDATE',
+            $booking = $this->lockRows(
+                'SELECT * FROM bookings WHERE id = ?',
                 [$bookingId]
             )->getRowArray();
 
@@ -197,8 +199,8 @@ class BookingService
             $items = $this->db->table('booking_items')->where('booking_id', $bookingId)->get()->getResultArray();
             foreach ($items as $item) {
                 $this->db->query(
-                    'UPDATE ticket_categories SET reserved_qty = GREATEST(0, reserved_qty - ?), updated_at = ? WHERE id = ?',
-                    [(int) $item['quantity'], $now, (int) $item['ticket_category_id']]
+                    'UPDATE ticket_categories SET reserved_qty = CASE WHEN reserved_qty >= ? THEN reserved_qty - ? ELSE 0 END, updated_at = ? WHERE id = ?',
+                    [(int) $item['quantity'], (int) $item['quantity'], $now, (int) $item['ticket_category_id']]
                 );
             }
 

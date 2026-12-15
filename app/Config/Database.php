@@ -199,6 +199,15 @@ class Database extends Config
         // we don't overwrite live data on accident.
         if (ENVIRONMENT === 'testing') {
             $this->defaultGroup = 'tests';
+        } elseif ($sqlitePath = env('TIKETIN_SQLITE_PATH')) {
+            $this->default = [
+                'DBDriver'    => 'SQLite3',
+                'database'    => $sqlitePath,
+                'DBPrefix'    => '',
+                'DBDebug'     => true,
+                'foreignKeys' => true,
+                'busyTimeout' => 5000,
+            ];
         }
     }
 }

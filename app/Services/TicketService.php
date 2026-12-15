@@ -8,6 +8,8 @@ use RuntimeException;
 
 class TicketService
 {
+    use LocksDatabaseRows;
+
     protected $db;
 
     public function __construct()
@@ -69,7 +71,7 @@ class TicketService
 
     /**
      * Atomically validate QR token or ticket code for check-in (PRD Section 4.7 & 11.4).
-     * Uses SELECT ... FOR UPDATE to prevent concurrent double check-in.
+     * Locks the validation state to prevent concurrent double check-in.
      *
      * @return array ['valid' => bool, 'message' => string, 'ticket' => ?array, 'checkin_time' => ?string]
      */
@@ -81,19 +83,18 @@ class TicketService
         }
 
         $now = date('Y-m-d H:i:s');
-        $this->db->transException(true)->transStart();
+        $this->beginWriteTransaction();
 
         try {
             // Lock target e_ticket row atomically
-            $ticket = $this->db->query(
+            $ticket = $this->lockRows(
                 "SELECT et.*, bi.ticket_name_snap, b.booking_code, b.status AS booking_status,
                         e.id AS event_id, e.event_name, e.event_date, e.venue, e.organizer_id
                  FROM e_tickets et
                  JOIN booking_items bi ON bi.id = et.booking_item_id
                  JOIN bookings b ON b.id = bi.booking_id
                  JOIN events e ON e.id = b.event_id
-                 WHERE et.qr_token = ? OR et.ticket_code = ?
-                 FOR UPDATE",
+                 WHERE et.qr_token = ? OR et.ticket_code = ?",
                 [$code, $code]
             )->getRowArray();
 

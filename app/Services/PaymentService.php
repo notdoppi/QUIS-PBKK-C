@@ -9,6 +9,8 @@ use RuntimeException;
 
 class PaymentService
 {
+    use LocksDatabaseRows;
+
     protected $db;
     protected BookingService $bookingService;
     protected TicketService $ticketService;
@@ -22,6 +24,15 @@ class PaymentService
 
     public function getWebhookSecret(): string
     {
+        if (ENVIRONMENT === 'production') {
+            $secret = env('TIKETIN_WEBHOOK_SECRET');
+            if (! is_string($secret) || strlen($secret) < 32) {
+                throw new RuntimeException('Secret webhook produksi belum dikonfigurasi.');
+            }
+
+            return $secret;
+        }
+
         return (string) env('tiketin.webhookSecret', 'tiketin_whsec_2026_pbkk_secure_key');
     }
 
@@ -160,15 +171,15 @@ class PaymentService
     public function markPaymentAsPaid(int $paymentId, ?int $actorId = null, string $reason = 'Verifikasi pembayaran'): array
     {
         $now = date('Y-m-d H:i:s');
-        $this->db->transException(true)->transStart();
+        $this->beginWriteTransaction();
 
         try {
-            $payment = $this->db->query('SELECT * FROM payments WHERE id = ? FOR UPDATE', [$paymentId])->getRowArray();
+            $payment = $this->lockRows('SELECT * FROM payments WHERE id = ?', [$paymentId])->getRowArray();
             if (! $payment) {
                 throw new RuntimeException('Data pembayaran tidak ditemukan.');
             }
 
-            $booking = $this->db->query('SELECT * FROM bookings WHERE id = ? FOR UPDATE', [$payment['booking_id']])->getRowArray();
+            $booking = $this->lockRows('SELECT * FROM bookings WHERE id = ?', [$payment['booking_id']])->getRowArray();
             if (! $booking) {
                 throw new RuntimeException('Booking terkait tidak ditemukan.');
             }
@@ -194,11 +205,11 @@ class PaymentService
             foreach ($items as $item) {
                 $this->db->query(
                     'UPDATE ticket_categories
-                     SET reserved_qty = GREATEST(0, reserved_qty - ?),
+                     SET reserved_qty = CASE WHEN reserved_qty >= ? THEN reserved_qty - ? ELSE 0 END,
                          sold_qty = sold_qty + ?,
                          updated_at = ?
                      WHERE id = ?',
-                    [(int) $item['quantity'], (int) $item['quantity'], $now, (int) $item['ticket_category_id']]
+                    [(int) $item['quantity'], (int) $item['quantity'], (int) $item['quantity'], $now, (int) $item['ticket_category_id']]
                 );
             }
 
@@ -245,21 +256,21 @@ class PaymentService
     public function refundPayment(int $paymentId, int $actorId): void
     {
         $now = date('Y-m-d H:i:s');
-        $this->db->transException(true)->transStart();
+        $this->beginWriteTransaction();
 
         try {
-            $payment = $this->db->query('SELECT * FROM payments WHERE id = ? FOR UPDATE', [$paymentId])->getRowArray();
+            $payment = $this->lockRows('SELECT * FROM payments WHERE id = ?', [$paymentId])->getRowArray();
             if (! $payment || $payment['payment_status'] !== 'Paid') {
                 throw new RuntimeException('Hanya pembayaran berstatus Paid yang dapat di-refund.');
             }
 
-            $booking = $this->db->query('SELECT * FROM bookings WHERE id = ? FOR UPDATE', [$payment['booking_id']])->getRowArray();
+            $booking = $this->lockRows('SELECT * FROM bookings WHERE id = ?', [$payment['booking_id']])->getRowArray();
             $items   = $this->db->table('booking_items')->where('booking_id', $booking['id'])->get()->getResultArray();
 
             foreach ($items as $item) {
                 $this->db->query(
-                    'UPDATE ticket_categories SET sold_qty = GREATEST(0, sold_qty - ?), updated_at = ? WHERE id = ?',
-                    [(int) $item['quantity'], $now, (int) $item['ticket_category_id']]
+                    'UPDATE ticket_categories SET sold_qty = CASE WHEN sold_qty >= ? THEN sold_qty - ? ELSE 0 END, updated_at = ? WHERE id = ?',
+                    [(int) $item['quantity'], (int) $item['quantity'], $now, (int) $item['ticket_category_id']]
                 );
 
                 $this->db->table('e_tickets')
