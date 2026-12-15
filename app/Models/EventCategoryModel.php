@@ -16,7 +16,7 @@ class EventCategoryModel extends Model
     public function getWithEventCount(): array
     {
         return $this->select('event_categories.*, COUNT(events.id) as event_count')
-            ->join('events', 'events.category_id = event_categories.id AND events.deleted_at IS NULL AND events.status = "published"', 'left')
+            ->join('events', "events.category_id = event_categories.id AND events.deleted_at IS NULL AND events.status = 'published'", 'left')
             ->groupBy('event_categories.id')
             ->orderBy('event_categories.id', 'ASC')
             ->findAll();

@@ -52,7 +52,7 @@ class ETicketModel extends Model
     public function getManagedTickets(?int $organizerId = null, ?int $eventId = null): array
     {
         $builder = $this->select('e_tickets.*, booking_items.ticket_name_snap, bookings.booking_code, bookings.status as booking_status, events.id as event_id, events.event_name, events.event_date, events.organizer_id')
-            ->select('(SELECT MAX(checkin_time) FROM check_ins ci WHERE ci.e_ticket_id = e_tickets.id AND ci.status = "success") as checkin_time', false)
+            ->select("(SELECT MAX(checkin_time) FROM check_ins ci WHERE ci.e_ticket_id = e_tickets.id AND ci.status = 'success') as checkin_time", false)
             ->join('booking_items', 'booking_items.id = e_tickets.booking_item_id')
             ->join('bookings', 'bookings.id = booking_items.booking_id')
             ->join('events', 'events.id = bookings.event_id')

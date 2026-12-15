@@ -20,8 +20,8 @@ class EventModel extends Model
     public function getPublishedEvents(?string $search = null, ?int $categoryId = null, ?string $sort = 'upcoming', ?int $limit = null, bool $featuredOnly = false): array
     {
         $builder = $this->select('events.*, event_categories.category_name, event_categories.slug as category_slug, event_categories.icon as category_icon, users.name as organizer_name')
-            ->select('(SELECT MIN(price) FROM ticket_categories tc WHERE tc.event_id = events.id AND tc.deleted_at IS NULL AND tc.status = "active") as min_price', false)
-            ->select('(SELECT COALESCE(SUM(quota - reserved_qty - sold_qty), 0) FROM ticket_categories tc WHERE tc.event_id = events.id AND tc.deleted_at IS NULL AND tc.status = "active") as available_tickets', false)
+            ->select("(SELECT MIN(price) FROM ticket_categories tc WHERE tc.event_id = events.id AND tc.deleted_at IS NULL AND tc.status = 'active') as min_price", false)
+            ->select("(SELECT COALESCE(SUM(quota - reserved_qty - sold_qty), 0) FROM ticket_categories tc WHERE tc.event_id = events.id AND tc.deleted_at IS NULL AND tc.status = 'active') as available_tickets", false)
             ->select('(SELECT COALESCE(SUM(sold_qty), 0) FROM ticket_categories tc WHERE tc.event_id = events.id AND tc.deleted_at IS NULL) as total_sold', false)
             ->join('event_categories', 'event_categories.id = events.category_id')
             ->join('users', 'users.id = events.organizer_id')

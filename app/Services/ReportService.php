@@ -103,7 +103,7 @@ class ReportService
 
         // Revenue by Category (Doughnut)
         $catQ = $this->db->table('event_categories ec')
-            ->select('ec.category_name, COALESCE(SUM(CASE WHEN b.status = "Paid" THEN b.total_amount ELSE 0 END), 0) AS revenue', false)
+            ->select("ec.category_name, COALESCE(SUM(CASE WHEN b.status = 'Paid' THEN b.total_amount ELSE 0 END), 0) AS revenue", false)
             ->join('events e', 'e.category_id = ec.id AND e.deleted_at IS NULL', 'left')
             ->join('bookings b', 'b.event_id = e.id', 'left')
             ->where('ec.deleted_at', null)
@@ -126,10 +126,10 @@ class ReportService
 
         // Popular Events
         $popQ = $this->db->table('events e')
-            ->select('e.id, e.event_name, e.event_date, e.venue, e.status,
+            ->select("e.id, e.event_name, e.event_date, e.venue, e.status,
                       COALESCE(SUM(tc.quota), 0) AS total_quota,
                       COALESCE(SUM(tc.sold_qty), 0) AS total_sold,
-                      COALESCE((SELECT SUM(b.total_amount) FROM bookings b WHERE b.event_id = e.id AND b.status = "Paid"), 0) AS revenue', false)
+                      COALESCE((SELECT SUM(b.total_amount) FROM bookings b WHERE b.event_id = e.id AND b.status = 'Paid'), 0) AS revenue", false)
             ->join('ticket_categories tc', 'tc.event_id = e.id AND tc.deleted_at IS NULL', 'left')
             ->where('e.deleted_at', null)
             ->groupBy('e.id')
@@ -243,11 +243,11 @@ class ReportService
 
             case 'revenue': // FR-064 Pendapatan per acara
                 $q = $this->db->table('events e')
-                    ->select('e.event_name, e.event_date,
-                              COUNT(DISTINCT CASE WHEN b.status = "Paid" THEN b.id END) AS paid_orders,
-                              COALESCE(SUM(CASE WHEN b.status = "Paid" THEN b.subtotal ELSE 0 END), 0) AS ticket_revenue,
-                              COALESCE(SUM(CASE WHEN b.status = "Paid" THEN b.admin_fee ELSE 0 END), 0) AS admin_revenue,
-                              COALESCE(SUM(CASE WHEN b.status = "Paid" THEN b.total_amount ELSE 0 END), 0) AS gross_revenue', false)
+                    ->select("e.event_name, e.event_date,
+                              COUNT(DISTINCT CASE WHEN b.status = 'Paid' THEN b.id END) AS paid_orders,
+                              COALESCE(SUM(CASE WHEN b.status = 'Paid' THEN b.subtotal ELSE 0 END), 0) AS ticket_revenue,
+                              COALESCE(SUM(CASE WHEN b.status = 'Paid' THEN b.admin_fee ELSE 0 END), 0) AS admin_revenue,
+                              COALESCE(SUM(CASE WHEN b.status = 'Paid' THEN b.total_amount ELSE 0 END), 0) AS gross_revenue", false)
                     ->join('bookings b', 'b.event_id = e.id', 'left')
                     ->where('e.deleted_at', null)
                     ->groupBy('e.id')
