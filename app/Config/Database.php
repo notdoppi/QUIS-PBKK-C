@@ -194,6 +194,41 @@ class Database extends Config
     {
         parent::__construct();
 
+        // Support underscore & standard cloud env vars (Wasmer, Railway, Azure, Render, etc.)
+        // because CI4 BaseConfig only maps dot-notation (database.default.hostname) for array configs.
+        $map = [
+            'hostname' => ['database_default_hostname', 'DB_HOST', 'MYSQLHOST'],
+            'database' => ['database_default_database', 'DB_DATABASE', 'DB_NAME', 'MYSQLDATABASE'],
+            'username' => ['database_default_username', 'DB_USERNAME', 'DB_USER', 'MYSQLUSER'],
+            'password' => ['database_default_password', 'DB_PASSWORD', 'DB_PASS', 'MYSQLPASSWORD'],
+            'DBDriver' => ['database_default_DBDriver', 'DB_DRIVER'],
+        ];
+
+        foreach ($map as $key => $envNames) {
+            foreach ($envNames as $envName) {
+                $val = env($envName);
+                if ($val !== null && $val !== '') {
+                    $this->default[$key] = (string) $val;
+                    break;
+                }
+            }
+        }
+
+        foreach (['database_default_port', 'DB_PORT', 'MYSQLPORT'] as $portEnv) {
+            $portVal = env($portEnv);
+            if ($portVal !== null && $portVal !== '') {
+                $this->default['port'] = (int) $portVal;
+                break;
+            }
+        }
+
+        $encryptVal = env('database_default_encrypt') ?? env('DB_SSL');
+        if ($encryptVal !== null && $encryptVal !== '') {
+            $isTrue = filter_var($encryptVal, FILTER_VALIDATE_BOOLEAN);
+            // Azure MySQL Flexible Server works cleanly with ssl_verify => false when no CA bundle is mounted
+            $this->default['encrypt'] = $isTrue ? ['ssl_verify' => false] : false;
+        }
+
         // Ensure that we always set the database group to 'tests' if
         // we are currently running an automated test suite, so that
         // we don't overwrite live data on accident.
