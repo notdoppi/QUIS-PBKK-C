@@ -4,7 +4,6 @@
 
 | Anggota Kelompok | NRP |
 | --- | --- | 
-| Erlangga Rizqi Dwi Raswanto | 5025241179 |
 | Dwinanda Rakhish Baley | 5025241198 |
 | Mirza Rifai Dhiaurrahman | 5025241205 |
 
