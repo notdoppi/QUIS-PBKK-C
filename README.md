@@ -1,6 +1,6 @@
 # Laporan Quis Aplikasi TIKETIN — Online Ticket Booking & Management System
 
-[Panduan deployment Tiketin ke Azure dan Vercel](deploy/README.md)
+[Video Demo Aplikasi](https://quis-pbkk-c.wasmer.app/)
 
 | Anggota Kelompok | NRP |
 | --- | --- | 
