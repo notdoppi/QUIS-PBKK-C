@@ -1,6 +1,6 @@
 # Laporan Quis Aplikasi TIKETIN — Online Ticket Booking & Management System
 
-[Video Demo Aplikasi](https://quis-pbkk-c.wasmer.app/)
+[Video Demo Aplikasi](https://youtu.be/yChWD-rEbJs)
 
 | Anggota Kelompok | NRP |
 | --- | --- | 
